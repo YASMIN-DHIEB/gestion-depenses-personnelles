@@ -122,6 +122,150 @@
   </article>
 </section>
 
+<section class="analysis-grid" aria-label="Analyse des dépenses et des budgets">
+  <article class="panel category-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Dépenses par catégorie</h2>
+        <p>Répartition des dépenses du mois sélectionné</p>
+      </div>
+      <label class="chart-filter" for="category-month">
+        <span>Mois</span>
+        <input
+          id="category-month"
+          type="month"
+          [value]="selectedCategoryMonth()"
+          (change)="setCategoryMonth($any($event.target).value)"
+        />
+      </label>
+    </div>
+    @if (loading()) {
+      <div class="loading-state"><span class="spinner"></span>Chargement des dépenses…</div>
+    } @else if (categorySlices().length) {
+      <div class="category-chart">
+        <div class="donut-wrap">
+          <div
+            class="category-donut"
+            [style.background]="categoryGradient()"
+            role="img"
+            [attr.aria-label]="
+              'Répartition des dépenses : ' +
+              (categoryTotal() | currency: 'TND' : 'symbol' : '1.3-3' : 'fr-TN')
+            "
+          >
+            <div class="donut-hole">
+              <strong>{{
+                categoryTotal() | currency: 'TND' : 'symbol' : '1.3-3' : 'fr-TN'
+              }}</strong>
+              <span>total dépensé</span>
+            </div>
+          </div>
+        </div>
+        <div class="category-breakdown">
+          @if (categoryTotal() === 0) {
+            <p class="chart-empty-note">Aucune dépense enregistrée pour ce mois.</p>
+          }
+          <ul class="category-legend">
+            @for (category of categorySlices(); track category.key) {
+              <li>
+                <i [style.background-color]="category.color" aria-hidden="true"></i>
+                <span class="category-name">{{ category.label }}</span>
+                <strong>{{
+                  category.amount | currency: 'TND' : 'symbol' : '1.3-3' : 'fr-TN'
+                }}</strong>
+                <small>{{ category.percentage }} %</small>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    } @else {
+      <div class="chart-empty-state">Aucune catégorie ni dépense pour cette période.</div>
+    }
+  </article>
+
+  <article class="panel budget-history-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Évolution du budget</h2>
+        <p>Budget défini et dépenses réelles sur six mois</p>
+      </div>
+      <label class="chart-filter" for="budget-scope">
+        <span>Périmètre</span>
+        <select
+          id="budget-scope"
+          [value]="selectedBudgetScope()"
+          (change)="setBudgetScope($any($event.target).value)"
+        >
+          @for (scope of budgetScopes(); track scope.key) {
+            <option [value]="scope.key">{{ scope.label }}</option>
+          }
+        </select>
+      </label>
+    </div>
+    <div class="budget-chart-legend">
+      <span><i class="budget-legend"></i> Budget</span>
+      <span><i class="spent-legend"></i> Dépensé</span>
+    </div>
+    @if (loading()) {
+      <div class="loading-state"><span class="spinner"></span>Chargement des budgets…</div>
+    } @else if (hasBudgetHistory()) {
+      <div class="budget-history-list">
+        @for (month of budgetHistory(); track month.key) {
+          <article class="budget-history-row">
+            <div class="budget-history-heading">
+              <strong>{{ month.label }} {{ month.key.slice(0, 4) }}</strong>
+              @if (month.difference === null) {
+                <span class="budget-status no-budget">Aucun budget</span>
+              } @else if (month.exceeded) {
+                <span class="budget-status over-budget">
+                  {{ -month.difference | currency: 'TND' : 'symbol' : '1.3-3' : 'fr-TN' }} dépassé
+                </span>
+              } @else if (month.difference === 0) {
+                <span class="budget-status">Budget atteint</span>
+              } @else {
+                <span class="budget-status">
+                  {{ month.difference | currency: 'TND' : 'symbol' : '1.3-3' : 'fr-TN' }} restant
+                </span>
+              }
+            </div>
+            <div class="budget-history-values">
+              <span>
+                Budget :
+                {{
+                  month.budget === null
+                    ? '—'
+                    : (month.budget | currency: 'TND' : 'symbol' : '1.3-3' : 'fr-TN')
+                }}
+              </span>
+              <span>
+                Dépensé :
+                {{ month.spent | currency: 'TND' : 'symbol' : '1.3-3' : 'fr-TN' }}
+              </span>
+            </div>
+            <div class="history-bars" aria-hidden="true">
+              <div class="history-track">
+                <span class="history-budget-bar" [style.width.%]="month.budgetWidth"></span>
+              </div>
+              <div class="history-track">
+                <span
+                  class="history-spent-bar"
+                  [class.over-budget]="month.exceeded"
+                  [style.width.%]="month.spentWidth"
+                ></span>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="chart-empty-state">
+        Aucun budget ni dépense enregistré sur les six derniers mois.
+      </div>
+    }
+  </article>
+</section>
+
 <section class="panel recent-panel">
   <div class="panel-heading">
     <div>

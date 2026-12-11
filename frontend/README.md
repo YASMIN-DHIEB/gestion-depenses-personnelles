@@ -2,7 +2,7 @@
 
 Interface Angular de gestion des revenus et dépenses personnelles.
 
-Les comptes utilisent une session sécurisée; les opérations, catégories personnelles et budgets sont cloisonnés par profil. L’application comprend les modifications/suppressions, les budgets mensuels, le rapport mensuel backend et son export CSV. Les montants sont affichés en dinars tunisiens (TND), avec une précision maximale de trois décimales pour les millimes.
+Les comptes utilisent une session sécurisée; les opérations, catégories personnelles et budgets sont cloisonnés par profil. Le tableau de bord présente les dépenses par catégorie, filtrables par mois, et compare sur six mois les dépenses au budget général ou à un budget de catégorie. L’application comprend aussi les modifications/suppressions, les budgets mensuels, le rapport mensuel backend et son export CSV. Les montants sont affichés en dinars tunisiens (TND), avec une précision maximale de trois décimales pour les millimes.
 
 ## Démarrage local
 
@@ -43,4 +43,4 @@ src/app/
     └── components/  # Composants réutilisables
 ```
 
-L’application utilise des composants standalone, le chargement différé des pages, des formulaires réactifs, les signals Angular et des styles SCSS sans dépendance UI externe. Les tests Node couvrent la validation du formulaire de transaction, les filtres par mois/type et la génération CSV.
+L’application utilise des composants standalone, le chargement différé des pages, des formulaires réactifs, les signals Angular et des styles SCSS sans dépendance UI externe. Les tests Node couvrent la validation du formulaire, les filtres et calculs de dépenses par mois/catégorie, les dépassements de budget et la génération CSV.

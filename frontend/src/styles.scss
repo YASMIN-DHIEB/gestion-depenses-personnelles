@@ -49,7 +49,237 @@ select:focus-visible {
   outline: 3px solid rgb(89 152 111 / 35%);
   outline-offset: 2px;
 }
+
 ::selection {
   background: #cfe9d6;
   color: #173c35;
+}
+
+.analysis-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+  gap: 14px;
+  margin-top: 16px;
+}
+.category-panel,
+.budget-history-panel {
+  min-width: 0;
+  padding: 19px 20px;
+}
+.chart-filter {
+  display: grid;
+  gap: 5px;
+  color: #78877e;
+  font-size: 9px;
+}
+.chart-filter input,
+.chart-filter select {
+  min-width: 115px;
+  min-height: 31px;
+  padding: 0 8px;
+  border: 1px solid #dfe6e1;
+  border-radius: 7px;
+  background: #fff;
+  color: #405348;
+  font: inherit;
+}
+.category-chart {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.75fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: 15px;
+  margin-top: 19px;
+}
+.donut-wrap {
+  display: grid;
+  justify-items: center;
+}
+.category-donut {
+  display: grid;
+  width: min(164px, 100%);
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+}
+.donut-hole {
+  display: grid;
+  width: 68%;
+  height: 68%;
+  align-content: center;
+  justify-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff;
+}
+.donut-hole strong {
+  max-width: 100%;
+  overflow: hidden;
+  color: #294438;
+  font-size: clamp(11px, 1.3vw, 15px);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.donut-hole span {
+  margin-top: 4px;
+  color: #98a39c;
+  font-size: 9px;
+}
+.category-breakdown {
+  min-width: 0;
+}
+.chart-empty-note {
+  margin: 0 0 8px;
+  color: #87958c;
+  font-size: 9px;
+}
+.category-legend {
+  display: grid;
+  max-height: 210px;
+  gap: 9px;
+  margin: 0;
+  padding: 0 5px 0 0;
+  overflow: auto;
+  list-style: none;
+}
+.category-legend li {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 7px;
+  color: #718078;
+  font-size: 9px;
+}
+.category-legend li > i {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+}
+.category-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.category-legend strong {
+  color: #405348;
+  font-size: 9px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.category-legend small {
+  min-width: 34px;
+  color: #87958c;
+  text-align: right;
+}
+.budget-chart-legend {
+  display: flex;
+  gap: 14px;
+  margin: 16px 0 5px;
+  color: #78877e;
+  font-size: 9px;
+}
+.budget-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.budget-chart-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+}
+.budget-legend {
+  background: #61a47b;
+}
+.spent-legend {
+  background: #edb48f;
+}
+.budget-history-list {
+  display: grid;
+}
+.budget-history-row {
+  padding: 9px 0;
+  border-top: 1px solid #f0f2f0;
+}
+.budget-history-heading,
+.budget-history-values {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.budget-history-heading > strong {
+  color: #405348;
+  font-size: 9px;
+  font-weight: 650;
+  text-transform: capitalize;
+}
+.budget-status {
+  color: #498262;
+  font-size: 9px;
+  text-align: right;
+}
+.budget-status.over-budget {
+  color: #b35342;
+  font-weight: 700;
+}
+.budget-status.no-budget {
+  color: #98a39c;
+}
+.budget-history-values {
+  margin-top: 5px;
+  color: #87958c;
+  font-size: 8px;
+}
+.history-bars {
+  display: grid;
+  gap: 4px;
+  margin-top: 7px;
+}
+.history-track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #edf2ee;
+}
+.history-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 240ms ease;
+}
+.history-budget-bar {
+  background: #61a47b;
+}
+.history-spent-bar {
+  background: #edb48f;
+}
+.history-spent-bar.over-budget {
+  background: #cc765e;
+}
+.chart-empty-state {
+  display: grid;
+  min-height: 210px;
+  place-items: center;
+  padding: 20px;
+  color: #89968f;
+  font-size: 10px;
+  text-align: center;
+}
+
+@media (max-width: 1050px) {
+  .analysis-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .analysis-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .category-panel,
+  .budget-history-panel {
+    padding: 16px 14px;
+  }
 }
