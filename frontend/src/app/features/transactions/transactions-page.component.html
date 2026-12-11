@@ -1,0 +1,208 @@
+<div class="page-heading">
+  <div>
+    <p class="section-kicker">VOTRE ACTIVITÉ</p>
+    <h1>Toutes les <em>transactions.</em></h1>
+    <p class="page-subtitle">Suivez vos entrées et sorties au même endroit.</p>
+  </div>
+  <div class="heading-actions">
+    <button class="secondary-action" type="button" (click)="exportMonthlyReport()">
+      Exporter le rapport
+    </button>
+    <button class="primary-action" type="button" (click)="openForm()">
+      <span>＋</span> Ajouter une opération
+    </button>
+  </div>
+</div>
+
+@if (success()) {
+  <div class="success-banner" role="status">{{ success() }}</div>
+}
+@if (error()) {
+  <div class="error-banner" role="alert">
+    <span>{{ error() }}</span><button type="button" (click)="loadData()">Réessayer</button>
+  </div>
+}
+
+<section class="mini-summary" aria-label="Totaux des transactions">
+  <article>
+    <span>Revenus du mois</span
+    ><strong class="income-text">{{
+      totalIncome() | currency: 'TND' : 'symbol' : '1.3-3' : 'fr-TN'
+    }}</strong>
+  </article>
+  <article>
+    <span>Dépenses du mois</span
+    ><strong class="expense-text">{{
+      totalExpenses() | currency: 'TND' : 'symbol' : '1.3-3' : 'fr-TN'
+    }}</strong>
+  </article>
+  <article>
+    <span>Solde du mois</span
+    ><strong>{{
+      totalIncome() - totalExpenses() | currency: 'TND' : 'symbol' : '1.3-3' : 'fr-TN'
+    }}</strong>
+  </article>
+</section>
+
+<section class="panel transactions-panel">
+  <div class="panel-toolbar">
+    <div>
+      <h2>Historique</h2>
+      <p>{{ filteredOperations().length }} opération(s)</p>
+    </div>
+    <div class="filter-tabs" aria-label="Filtrer les opérations">
+      <button type="button" [class.active]="filter() === 'TOUTES'" (click)="setFilter('TOUTES')">
+        Toutes
+      </button>
+      <button type="button" [class.active]="filter() === 'REVENU'" (click)="setFilter('REVENU')">
+        Revenus
+      </button>
+      <button type="button" [class.active]="filter() === 'DEPENSE'" (click)="setFilter('DEPENSE')">
+        Dépenses
+      </button>
+    </div>
+    <div class="report-controls">
+      <label for="report-month">Mois du rapport</label>
+      <input
+        id="report-month"
+        class="text-input month-input"
+        type="month"
+        [value]="selectedMonth()"
+        (change)="setMonth($any($event.target).value)"
+      />
+    </div>
+  </div>
+  @if (monthlyReport()) {
+    <p class="report-total">
+      Rapport enregistré côté serveur :
+      {{ monthlyReport()!.totalRevenus | currency: 'TND' : 'symbol' : '1.3-3' : 'fr-TN' }} de
+      revenus,
+      {{ monthlyReport()!.totalDepenses | currency: 'TND' : 'symbol' : '1.3-3' : 'fr-TN' }} de
+      dépenses.
+    </p>
+  }
+  @if (loading()) {
+    <div class="loading-state"><span class="spinner"></span>Chargement des transactions…</div>
+  } @else {
+    <app-transaction-table
+      [operations]="filteredOperations()"
+      [editable]="true"
+      (edit)="editOperation($event)"
+      (remove)="deleteOperation($event)"
+    />
+  }
+</section>
+
+@if (formVisible()) {
+  <div class="modal-backdrop" (click)="closeForm()" (keydown.escape)="closeForm()">
+    <section
+      class="operation-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="operation-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-heading">
+        <div>
+          <p class="section-kicker">
+            {{ editingOperation() ? 'MODIFICATION' : 'NOUVELLE OPÉRATION' }}
+          </p>
+          <h2 id="operation-title">
+            {{ editingOperation() ? 'Modifier la transaction' : 'Ajouter une transaction' }}
+          </h2>
+        </div>
+        <button class="close-button" type="button" aria-label="Fermer" (click)="closeForm()">
+          ×
+        </button>
+      </div>
+
+      @if (!editingOperation()) {
+        <div class="type-switch" aria-label="Type d’opération">
+          <button
+            type="button"
+            [class.selected-income]="selectedType() === 'REVENU'"
+            (click)="selectedType.set('REVENU')"
+          >
+            ↗&nbsp; Revenu
+          </button>
+          <button
+            type="button"
+            [class.selected-expense]="selectedType() === 'DEPENSE'"
+            (click)="selectedType.set('DEPENSE')"
+          >
+            ↘&nbsp; Dépense
+          </button>
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submitOperation()" novalidate>
+        <label class="field-label" for="amount">Montant <span>*</span></label>
+        <div class="amount-input">
+          <input
+            id="amount"
+            type="number"
+            min="0.01"
+            step="0.001"
+            formControlName="montant"
+            placeholder="0,000"
+          /><span>DT</span>
+        </div>
+        @if (hasError('montant')) {
+          <small class="field-error"
+            >Saisissez un montant positif avec trois décimales maximum.</small
+          >
+        }
+
+        <label class="field-label" for="description">Description <span>*</span></label>
+        <input
+          class="text-input"
+          id="description"
+          type="text"
+          formControlName="description"
+          maxlength="500"
+          placeholder="Ex. Courses de la semaine"
+        />
+        @if (hasError('description')) {
+          <small class="field-error"
+            >La description est obligatoire et doit contenir du texte (500 caractères
+            maximum).</small
+          >
+        }
+
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label" for="date">Date <span>*</span></label>
+            <input class="text-input" id="date" type="date" formControlName="date" />
+            @if (hasError('date')) {
+              <small class="field-error">La date est obligatoire.</small>
+            }
+          </div>
+          @if (selectedType() === 'DEPENSE') {
+            <div class="field-group">
+              <label class="field-label" for="category">Catégorie</label>
+              <select class="text-input" id="category" formControlName="categorieId">
+                <option [ngValue]="null">Sans catégorie</option>
+                @for (category of categories(); track category.idCategorie) {
+                  <option [ngValue]="category.idCategorie">{{ category.nom }}</option>
+                }
+              </select>
+            </div>
+          }
+        </div>
+
+        <div class="modal-actions">
+          <button class="secondary-action" type="button" (click)="closeForm()">Annuler</button>
+          <button class="primary-action" type="submit" [disabled]="submitting()">
+            {{
+              submitting()
+                ? 'Enregistrement…'
+                : editingOperation()
+                  ? 'Enregistrer les changements'
+                  : 'Enregistrer l’opération'
+            }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}

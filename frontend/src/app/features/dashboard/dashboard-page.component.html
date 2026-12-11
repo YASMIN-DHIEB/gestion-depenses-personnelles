@@ -1,0 +1,138 @@
+<div class="page-heading">
+  <div>
+    <p class="section-kicker">TABLEAU DE BORD</p>
+    <h1>Votre argent, <em>en toute clarté.</em></h1>
+    <p class="page-subtitle">Un aperçu de vos revenus et dépenses, sans détour.</p>
+  </div>
+  <a class="outline-action" routerLink="/transactions">
+    Voir les transactions
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+  </a>
+</div>
+
+@if (error()) {
+  <div class="error-banner" role="alert">
+    <span>{{ error() }}</span>
+    <button type="button" (click)="loadOperations()">Réessayer</button>
+  </div>
+}
+
+<section class="summary-grid" aria-label="Résumé financier">
+  <article class="summary-card balance-card">
+    <div class="card-heading"><span>Solde du mois</span><span class="balance-mark">↗</span></div>
+    <strong>{{ balance() | currency: 'TND' : 'symbol' : '1.3-3' : 'fr-TN' }}</strong>
+    <span class="card-foot">Revenus moins dépenses du mois</span>
+    <div class="balance-decoration" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+  </article>
+
+  <article class="summary-card">
+    <div class="card-heading">
+      <span>Revenus du mois</span><span class="metric-icon income-icon">↗</span>
+    </div>
+    <strong>{{ totalIncome() | currency: 'TND' : 'symbol' : '1.3-3' : 'fr-TN' }}</strong>
+    <span class="card-foot">{{ incomeCount() }} opération(s) ce mois</span>
+  </article>
+
+  <article class="summary-card">
+    <div class="card-heading">
+      <span>Dépenses du mois</span><span class="metric-icon expense-icon">↘</span>
+    </div>
+    <strong>{{ totalExpenses() | currency: 'TND' : 'symbol' : '1.3-3' : 'fr-TN' }}</strong>
+    <span class="card-foot">{{ expenseCount() }} opération(s) ce mois</span>
+  </article>
+
+  <article class="summary-card">
+    <div class="card-heading">
+      <span>Opérations</span><span class="metric-icon neutral-icon">⌁</span>
+    </div>
+    <strong>{{ operations().length }}</strong>
+    <span class="card-foot">Toutes périodes confondues</span>
+  </article>
+</section>
+
+<section class="insights-grid">
+  <article class="panel flow-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Votre rythme financier</h2>
+        <p>Revenus et dépenses sur les six derniers mois</p>
+      </div>
+      <span class="period-badge">6 derniers mois</span>
+    </div>
+    <div class="chart-legend">
+      <span><i class="legend-income"></i> Revenus</span
+      ><span><i class="legend-expense"></i> Dépenses</span>
+    </div>
+    <div class="bar-chart" role="img" aria-label="Comparaison des revenus et dépenses sur six mois">
+      @for (month of monthlyFlow(); track month.label; let index = $index) {
+        <div class="chart-column">
+          <div class="bar-pair">
+            <span
+              class="bar income-bar"
+              [style.height.%]="month.incomeHeight"
+              [title]="month.income | currency: 'TND' : 'symbol' : '1.0-0' : 'fr-TN'"
+            ></span>
+            <span
+              class="bar expense-bar"
+              [style.height.%]="month.expenseHeight"
+              [title]="month.expenses | currency: 'TND' : 'symbol' : '1.0-0' : 'fr-TN'"
+            ></span>
+          </div>
+          <span class="month-label">{{ month.label }}</span>
+        </div>
+      }
+    </div>
+  </article>
+
+  <article class="panel ratio-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Équilibre du mois</h2>
+        <p>Vos dépenses par rapport aux revenus</p>
+      </div>
+    </div>
+    <div class="ratio-content">
+      <div class="ratio-ring" [style.--ratio]="expenseRatio() + '%'">
+        <div>
+          <strong>{{ expenseRatio() }}<small>%</small></strong
+          ><span>des revenus</span>
+        </div>
+      </div>
+      <p class="ratio-note">
+        {{
+          expenseRatio() > 80
+            ? 'Vos dépenses approchent vos revenus.'
+            : 'Gardez ce bon rythme, vous gérez bien.'
+        }}
+      </p>
+    </div>
+    <div class="ratio-values">
+      <span
+        ><i class="legend-income"></i> Revenus<strong>{{
+          totalIncome() | currency: 'TND' : 'symbol' : '1.0-0' : 'fr-TN'
+        }}</strong></span
+      ><span
+        ><i class="legend-expense"></i> Dépenses<strong>{{
+          totalExpenses() | currency: 'TND' : 'symbol' : '1.0-0' : 'fr-TN'
+        }}</strong></span
+      >
+    </div>
+  </article>
+</section>
+
+<section class="panel recent-panel">
+  <div class="panel-heading">
+    <div>
+      <h2>Activité récente</h2>
+      <p>Les dernières opérations de votre espace</p>
+    </div>
+    <a class="text-link" routerLink="/transactions">Tout voir <span aria-hidden="true">→</span></a>
+  </div>
+  @if (loading()) {
+    <div class="loading-state"><span class="spinner"></span>Chargement de vos opérations…</div>
+  } @else {
+    <app-transaction-table [operations]="recentOperations()" />
+  }
+</section>

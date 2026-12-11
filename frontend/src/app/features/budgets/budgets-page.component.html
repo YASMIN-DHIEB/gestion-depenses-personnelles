@@ -1,0 +1,123 @@
+<div class="page-heading">
+  <div>
+    <p class="section-kicker">PLANIFICATION</p>
+    <h1>Vos <em>budgets.</em></h1>
+    <p class="page-subtitle">Fixez des limites mensuelles et suivez leur évolution.</p>
+  </div>
+  <label class="month-picker">
+    <span>Mois</span>
+    <input
+      type="month"
+      [value]="selectedMonth()"
+      (change)="changeMonth($any($event.target).value)"
+    />
+  </label>
+</div>
+
+@if (success()) {
+  <div class="success-banner" role="status">{{ success() }}</div>
+}
+@if (error()) {
+  <div class="error-banner" role="alert">
+    <span>{{ error() }}</span><button type="button" (click)="loadData()">Réessayer</button>
+  </div>
+}
+
+<div class="budget-layout">
+  <section class="panel budget-list">
+    <div class="panel-heading">
+      <div>
+        <h2>Limites du mois</h2>
+        <p>{{ rows().length }} budget(s) défini(s)</p>
+      </div>
+    </div>
+    @if (loading()) {
+      <div class="loading-state">Chargement des budgets…</div>
+    } @else if (rows().length) {
+      <div class="budget-rows">
+        @for (budget of rows(); track budget.id) {
+          <article class="budget-row">
+            <div class="budget-heading">
+              <div>
+                <h3>{{ budget.categorieNom || 'Toutes les dépenses' }}</h3>
+                <p>
+                  {{ budget.spent | currency: 'TND' : 'symbol' : '1.3-3' : 'fr-TN' }}
+                  sur {{ budget.montantLimite | currency: 'TND' : 'symbol' : '1.3-3' : 'fr-TN' }}
+                </p>
+              </div>
+              <strong [class.over-budget]="budget.spent > budget.montantLimite">
+                {{
+                  budget.spent > budget.montantLimite
+                    ? (budget.spent - budget.montantLimite
+                        | currency: 'TND' : 'symbol' : '1.3-3' : 'fr-TN') + ' dépassé'
+                    : (budget.montantLimite - budget.spent
+                        | currency: 'TND' : 'symbol' : '1.3-3' : 'fr-TN') + ' restant'
+                }}
+              </strong>
+            </div>
+            <div
+              class="progress-track"
+              role="progressbar"
+              [attr.aria-valuenow]="budget.progress"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <span
+                [style.width.%]="budget.progress"
+                [class.over-budget]="budget.spent > budget.montantLimite"
+              ></span>
+            </div>
+            <div class="budget-footer">
+              <span>{{ budget.progress }} % utilisé</span>
+              <div>
+                <button type="button" (click)="editBudget(budget)">Modifier</button>
+                <button type="button" (click)="deleteBudget(budget)">Supprimer</button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty-state">Aucun budget pour ce mois. Créez une limite à droite.</div>
+    }
+  </section>
+
+  <aside class="panel budget-form-card">
+    <p class="section-kicker">{{ editing() ? 'MISE À JOUR' : 'NOUVELLE LIMITE' }}</p>
+    <h2>{{ editing() ? 'Modifier le budget' : 'Définir un budget' }}</h2>
+    <p>
+      Un budget général couvre toutes les dépenses du mois. Vous pouvez aussi limiter une catégorie
+      précise.
+    </p>
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <label for="budget-category">Catégorie</label>
+      <select id="budget-category" formControlName="categorieId">
+        <option [ngValue]="null">Toutes les dépenses</option>
+        @for (category of categories(); track category.idCategorie) {
+          @if (category.utilisateurId !== null) {
+            <option [ngValue]="category.idCategorie">{{ category.nom }}</option>
+          }
+        }
+      </select>
+      <label for="budget-limit">Limite mensuelle (TND)</label>
+      <input
+        id="budget-limit"
+        type="number"
+        min="0.001"
+        step="0.001"
+        formControlName="montantLimite"
+      />
+      @if (form.controls.montantLimite.invalid && form.controls.montantLimite.touched) {
+        <small>Entrez un montant positif avec trois décimales maximum.</small>
+      }
+      <div class="form-actions">
+        @if (editing()) {
+          <button type="button" class="secondary-action" (click)="cancelEdit()">Annuler</button>
+        }
+        <button type="submit" class="primary-action" [disabled]="submitting()">
+          {{ submitting() ? 'Enregistrement…' : editing() ? 'Enregistrer' : 'Créer le budget' }}
+        </button>
+      </div>
+    </form>
+  </aside>
+</div>
